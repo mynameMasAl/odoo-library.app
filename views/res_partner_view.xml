@@ -1,0 +1,25 @@
+<odoo>
+    <data>
+        <record id="view_partner_form_inherit" model="ir.ui.view">
+            <field name="name">Partner Form Inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+
+                <field name="vat" position="after">
+                    <field name="is_book_author"/>
+                    <field name="organization_id" attrs="{'invisible': [('is_book_author', '=', False)]}"/>
+                    <field name="author_weight" attrs="{'invisible': [('is_book_author', '=', False)]}"/>
+                    <field name="book_count"/>
+                </field>
+
+                <field name="category_id" position="after">
+                    <field name="is_sponsor"/>
+                    <field name="sponsor_weight" attrs="{'invisible': [('is_sponsor', '=', False)]}"/>
+                </field>
+
+            </field>
+        </record>
+    </data>
+</odoo>
+        

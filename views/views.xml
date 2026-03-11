@@ -1,0 +1,190 @@
+<odoo>
+  <data>
+
+    <record id="view_form_book" model="ir.ui.view">
+        <field name="name">Book Form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <form string="Book">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Book Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="publisher_id"/>
+                            <field name="sponsor_id"/>
+                            <field name="date_published"/>
+                            <field name="number_pages"/>
+                        </group>
+                        <group>
+                            <field name="category_id"/>
+                            <field name="isbn"/>
+                            <field name="active"/>
+                            <field name="cost_price"/>
+                            <field name="basic_score"/>
+                            <field name="final_score" decoration-danger="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Cover">
+                            <field name="image" widget="image"/>
+                        </page>
+                        <page string="Authors">
+                            <field name="author_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tree_book" model="ir.ui.view">
+        <field name="name">Book List</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <tree string="Books">
+                <field name="name"/>
+                <field name="publisher_id"/>
+                <field name='category_id'/>
+                <field name="date_published"/>
+                <field name="sponsor_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_search_book" model="ir.ui.view">
+        <field name="name">Book Search</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="publisher_id"/>
+                <filter name="filter_active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="filter_inactive" string="Archived" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+    
+    <record id="view_form_organization" model="ir.ui.view">
+        <field name="name">Organization Form</field>
+        <field name="model">library.organization</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Organization Name"/></h1>
+                    </div>
+                    <group>
+                        <field name="weight"/>
+                        <field name="description"/>
+                    </group>
+                    <notebook>
+                        <page string="Book by Members">
+                            <field name="book_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="author_ids" widget="many2many_tags"/>
+                                    <field name="basic_score"/>
+                                    <field name="final_score"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_form_checkout" model="ir.ui.view">
+        <field name="name">Checkout Form</field>
+        <field name="model">library.checkout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm_checkout" string="Konfirmasi Pinjam" type="object" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    
+                    <button name="action_return_book" string="Kembalikan Buku" type="object" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'borrowed')]}"/>
+                    
+                    <field name="state" widget="statusbar" statusbar_visible="draft,borrowed,returned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>  
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="book_id"/>
+                            <field name="member_id"/>
+                        </group>
+                        <group>
+                            <field name="checkout_date"/>
+                            <field name="return_date"/>
+                        </group>    
+                    </group>    
+                </sheet>
+            </form>
+        </field>   
+    </record>
+
+    <record id="view_tree_checkout" model="ir.ui.view">
+        <field name="name">Checkout List</field>
+        <field name="model">library.checkout</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-success="state == 'returned'" decoration-warning="state == 'borrowed'">
+                <field name="name"/>
+                <field name="member_id"/>
+                <field name="book_id"/>
+                <field name="checkout_date"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_library_book" model="ir.actions.act_window">
+        <field name="name">Books</field>
+        <field name="res_model">library.book</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_search_book"/>
+    </record>
+
+    <record id="action_library_organization" model="ir.actions.act_window">
+        <field name="name">Organizations</field>
+        <field name="res_model">library.organization</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_library_checkout" model="ir.actions.act_window">
+        <field name="name">Daftar Peminjaman</field>
+        <field name="res_model">library.checkout</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_library_root" name="Library"/>
+
+    <menuitem id="menu_library_book"
+              name="Books"
+              parent="menu_library_root"
+              action="action_library_book"/>
+
+    <menuitem id="menu_library_organization"
+              name="Organizations"
+              parent="menu_library_root"
+              action="action_library_organization"/>
+
+    <menuitem id="menu_library_checkout"
+              name="Peminjaman"
+              parent="menu_library_root" 
+              action="action_library_checkout"
+              sequence="10"/>
+
+  </data>
+</odoo>

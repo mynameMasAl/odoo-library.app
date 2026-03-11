@@ -1,0 +1,61 @@
+<odoo>
+    <data>
+        <report
+            id="action_report_book"
+            model="library.book"
+            string="Print Book Detail"
+            report_type="qweb-pdf"
+            name="library_app.report_book_template"
+            file="library_app.report_book_template"
+            print_report_name="'Book Detail - %s' % (object.name)"
+        />
+        <template id="report_book_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="book">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            
+                            <h2 class="text-center mt-4">Book Detail Report</h2>
+                            <h1 class="text-center text-primary mb-4">
+                                <span t-field="book.name"/>
+                            </h1>
+
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th style="background-color: #f0f0f0;">Publisher</th>
+                                    <td><span t-field="book.publisher_id"/></td>
+                                </tr>
+                                <tr>
+                                    <th style="background-color: #f0f0f0;">Date Published</th>
+                                    <td><span t-field="book.date_published"/></td>
+                                </tr>
+                                <tr>
+                                    <th style="background-color: #f0f0f0;">ISBN</th>
+                                    <td><span t-field="book.isbn"/></td>
+                                </tr>
+                            </table>
+
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <strong>Authors:</strong>
+                                    <ul>
+                                        <t t-foreach="book.author_ids" t-as="author">
+                                            <li><span t-field="author.name"/></li>
+                                        </t>
+                                    </ul>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <div class="card p-3 bg-light">
+                                        <h4>Final Score:</h4>
+                                        <h2 class="text-success"><span t-field="book.final_score"/></h2>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
